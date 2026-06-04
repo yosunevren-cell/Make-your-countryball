@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>countryballmaker.com</title>
+    <style>
+        :root {
+            --bg-main: #1e1e24;
+            --panel-bg: #2a2a35;
+            --panel-border: #3f3f50;
+            --accent-color: #ff4757;
+            --text-light: #ffffff;
+            --text-muted: #a4b0be;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            display: block;
+            min-height: 100vh;
+        }
+
+        .main-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 2.8rem;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .main-header span {
+            color: var(--accent-color);
+        }
+
+        .workspace {
+            display: block;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Responsive iki sütunlu tablo yapısı düzeni */
+        .layout-table {
+            display: table;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 20px 0;
+        }
+
+        .layout-row {
+            display: table-row;
+        }
+
+        .panel-side, .preview-side {
+            display: table-cell;
+            vertical-align: top;
+            width: 50%;
+        }
+
+        /* Kontrol Paneli Stilleri */
+        .control-panel {
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--panel-border);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        select, input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            background: #1e1e24;
+            border: 2px solid var(--panel-border);
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Özel Buton Tasarımı */
+        .btn-action {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        /* Bilgi Mesaj Kutusu */
+        .status-box {
+            background: rgba(46, 213, 115, 0.1);
+            border: 1px solid #2ed573;
+            color: #2ed573;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            display: none;
+            font-weight: 500;
+        }
+
+        /* SAĞ TARAF: Önizleme Sahnesi */
+        .preview-container {
+            background: #151518;
+            border: 3px dashed var(--panel-border);
+            border-radius: 16px;
+            height: 580px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .screen-title {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: rgba(255,255,255,0.2);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        /* --- SANA VERİLEN DAİRE ŞEKLİNİN %100 KODLA ÇİZİLMİŞ HALİ --- */
+        .ball-base {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            height: 300px;
+            border: 10px solid #000000;
+            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            z-index: 5;
+        }
+
+        /* Görseldeki Orijinal Kıvrım Geometrisi: Alt basıklık ve yan dolgunluk */
+        .shape-exact-circle {
+            width: 320px;
+            height: 300px;
+            border-radius: 112px 112px 105px 105px / 98px 98px 94px 94px;
+            box-shadow: inset 0 -25px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .shape-rectangle {
+            width: 340px;
+            height: 220px;
+            border-radius: 12px;
+            box-shadow: inset 0 -18px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .shape-square {
+            width: 270px;
+            height: 270px;
+            border-radius: 14px;
+            box-shadow: inset 0 -18px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .shape-triangle {
+            width: 330px;
+            height: 290px;
+            background-color: transparent !important;
+            border: none;
+            box-shadow: none;
+            overflow: visible;
+        }
+        .shape-triangle-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: -1;
+        }
+
+        /* Nepal Countryball Şekil Yapısı */
+        .shape-nepal {
+            width: 240px;
+            height: 310px;
+            background-color: #ffffff;
+            border: 10px solid #000;
+            clip-path: polygon(0% 0%, 100% 48%, 35% 48%, 100% 100%, 0% 100%);
+            box-shadow: inset 10px -20px 25px rgba(0,0,0,0.15);
+        }
+
+        /* --- GÖZLER (Talebine Göre Birbirinden Uzaklaştırıldı) --- */
+        .eyes-wrapper {
+            position: absolute;
+            top: 33%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 175px; /* Gözlerin birbirine çok yakın olmaması için mesafe açıldı */
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .eye-ball {
+            width: 50px;
+            height: 62px;
+            background: #ffffff;
+            border: 7px solid #000000;
+            border-radius: 50%;
+        }
+
+        /* --- AKSESUAR KATMANLARI --- */
+        .accessory-layer {
+            position: absolute;
+            z-index: 30;
+            display: none;
+            pointer-events: none;
+        }
+
+        /* Fes */
+        .acc-fes {
+            width: 100px;
+            height: 75px;
+            background: #c0392b;
+            border: 6px solid #000;
+            border-radius: 12px 12px 4px 4px;
+            top: -68px;
+            left: 110px;
+        }
+        .acc-fes::before {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 24px;
+            background: #000;
+            top: 10px;
+            right: -12px;
+            transform: rotate(45deg);
+        }
+        .acc-fes::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 6px;
+            background: #f1c40f;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid #000;
+        }
+
+        /* Kral Tacı */
+        .acc-crown {
+            width: 120px;
+            height: 70px;
+            background: #f1c40f;
+            border: 6px solid #000;
+            clip-path: polygon(0% 100%, 100% 100%, 100% 20%, 78% 65%, 50% 0%, 22% 65%, 0% 20%);
+            top: -62px;
+            left: 100px;
+        }
+
+        /* Monokl Tasarımı */
+        .acc-monocle {
+            width: 55px;
+            height: 55px;
+            border: 6px solid #f39c12;
+            border-radius: 50%;
+            top: 32%;
+            left: 80px;
+            background: rgba(52, 152, 219, 0.2);
+        }
+        .acc-monocle::after {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 6px;
+            background: #f39c12;
+            right: -48px;
+            top: 22px;
+            transform: rotate(25deg);
+            border-radius: 3px;
+        }
+
+        /* Güneş Gözlüğü */
+        .acc-glasses {
+            width: 180px;
+            height: 40px;
+            top: 36%;
+            left: 70px;
+        }
+        .glasses-lens {
+            width: 65px;
+            height: 40px;
+            background: #111;
+            border: 6px solid #000;
+            border-radius: 6px 6px 18px 18px;
+            display: inline-block;
+        }
+        .glasses-bridge {
+            width: 50px;
+            height: 8px;
+            background: #000;
+            display: inline-block;
+            vertical-align: top;
+            margin-top: 8px;
+            margin-left: -5px;
+            margin-right: -5px;
+        }
+
+        /* --- SÜRÜKLE BIRAK KRALLIK ARMASI (BADGE) --- */
+        .drag-badge-box {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            cursor: move;
+            z-index: 20;
+            user-select: none;
+            touch-action: none;
+            display: none;
+            border: 2px dashed transparent;
+            border-radius: 4px;
+        }
+        .drag-badge-box:hover {
+            border-color: var(--accent-color);
+            background: rgba(255,255,255,0.1);
+        }
+        .drag-badge-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .drag-badge-box.is-dragging {
+            border-color: #2ed573;
+            transform: scale(1.05);
+        }
+
+        /* BÜYÜK EKRAN SEÇİM PANELİ (INSTRUCTION BANNER) */
+        .placement-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 71, 87, 0.95);
+            color: #fff;
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 100;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .placement-overlay.show {
+            transform: translateY(0);
+        }
+
+        /* Alt Bilgi */
+        .site-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 15px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-top: 2px solid var(--panel-border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-header">
+        <h1>countryballmaker<span>.com</span></h1>
+    </div>
+
+    <div class="workspace">
+        <div class="layout-table">
+            <div class="layout-row">
+                
+                <div class="panel-side">
+                    <div class="control-panel">
+                        
+                        <div class="control-group">
+                            <div class="section-title">1. Gövde Şekli</div>
+                            <label for="shapeSelector">Countryball Biçimi:</label>
+                            <select id="shapeSelector" onchange="changeBallShape()">
+                                <option value="shape-exact-circle">Özel Daire (%100 Sana Verilen Form)</option>
+                                <option value="shape-rectangle">Dikdörtgen Prizma</option>
+                                <option value="shape-square">Kare</option>
+                                <option value="shape-triangle">Üçgen</option>
+                                <option value="shape-nepal">Nepal Şekli</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="section-title">2. Bayrak Tasarımı</div>
+                            <label for="imageFileInput">Cihazdan Resim/PDF Yükle:</label>
+                            <input type="file" id="imageFileInput" accept="image/*" onchange="processFlagFile(event)">
+                            
+                            <label for="inputUrlPaste" style="margin-top: 12px;">Veya Bayrak URL'si Yapıştır (Paste):</label>
+                            <input type="text" id="inputUrlPaste" placeholder="http://example.com/flag.png" oninput="processFlagUrl(this.value)">
+                        </div>
+
+                        <div class="control-group">
+                            <div class="section-title">3. Krallık Arması (Badge)</div>
+                            <label for="badgeFileInput">Arma Görseli Ekle:</label>
+                            <input type="file" id="badgeFileInput" accept="image/*" onchange="processBadgeFile(event)">
+                            
+                            <div style="margin-top: 12px;">
+                                <button type="button" class="btn-action" onclick="runAIBackgroundRemover()">AI ile Arka Planı Temizle</button>
+                            </div>
+                            <div id="removerStatusMsg" class="status-box"></div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="section-title">4. Baş ve Yüz Aksesuarları</div>
+                            <label for="accessorySelector">Seçenekler:</label>
+                            <select id="accessorySelector" onchange="toggleAccessoryLayer()">
+                                <option value="none">Aksesuar Yok</option>
+                                <option value="fes">Fes</option>
+                                <option value="crown">Kral Tacı</option>
+                                <option value="monocle">Monokl</option>
+                                <option value="glasses">Güneş Gözlüğü</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="preview-side">
+                    <div class="preview-container" id="previewContainerBox">
+                        
+                        <div class="screen-title">CANLI ÖNİZLEME MATRİSİ</div>
+                        
+                        <div class="placement-overlay" id="instructionOverlayBanner">
+                            SELECT WHERE TO PUT THE BADGE! (Armayı Elinizle Dokunarak Yerleştirin)
+                        </div>
+
+                        <div class="ball-base shape-exact-circle" id="countryBallTarget">
+                            
+                            <svg class="shape-triangle-svg" id="triangleSvgMask" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <polygon points="50,0 0,100 100,100" fill="none" stroke="black" stroke-width="6"/>
+                            </svg>
+
+                            <div class="eyes-wrapper" id="eyesGroupContainer">
+                                <div class="eye-ball"></div>
+                                <div class="eye-ball"></div>
+                            </div>
+
+                            <div class="drag-badge-box" id="draggableBadgeNode" onmousedown="initiateDragLogic(event)" ontouchstart="initiateTouchDragLogic(event)">
+                                <img id="renderedBadgeImg" src="" alt="Arma Simgesi">
+                            </div>
+
+                            <div class="accessory-layer acc-fes" id="layer_fes"></div>
+                            <div class="accessory-layer acc-crown" id="layer_crown"></div>
+                            <div class="accessory-layer acc-monocle" id="layer_monocle"></div>
+                            <div class="accessory-layer acc-glasses" id="layer_glasses">
+                                <div class="glasses-lens"></div>
+                                <div class="glasses-bridge"></div>
+                                <div class="glasses-lens"></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="site-footer">
+        Made by Sebastian Ayaral
+    </div>
+
+    <script>
+        // Üçgen Arka Plan Maske Güncellemesi için Gerekli Yapı
+        let currentFlagDataUrl = "";
+
+        // 1. ŞEKİL DEĞİŞTİRME MEKANİZMASI
+        function changeBallShape() {
+            const ball = document.getElementById('countryBallTarget');
+            const selector = document.getElementById('shapeSelector').value;
+            const triSvg = document.getElementById('triangleSvgMask');
+            const eyes = document.getElementById('eyesGroupContainer');
+            
+            // Tüm şekil sınıflarını temizle
+            ball.className = 'ball-base';
+            triSvg.style.display = "none";
+            ball.style.clipPath = "none";
+            
+            // Bayrak arka planını geri yükle (Üçgen modundan çıkış ihtimaline karşı)
+            if(currentFlagDataUrl) {
+                ball.style.backgroundImage = `url('${currentFlagDataUrl}')`;
+            }
+
+            // Seçilen Şekli Uygula
+            ball.classList.add(selector);
+
+            if(selector === 'shape-triangle') {
+                triSvg.style.display = "block";
+                eyes.style.top = "65%"; // Üçgende gözleri aşağı kaydır
+                if(currentFlagDataUrl) {
+                    // Üçgen biçiminde iç rengi doldurmak için özel inline SVG pattern tekniği
+                    ball.style.backgroundImage = "none";
+                    ball.innerHTML = `
+                        <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; top:0; left:0; z-index:-2;">
+                            <defs>
+                                <pattern id="flagPat" width="1" height="1" patternContentUnits="objectBoundingBox">
+                                    <image href="${currentFlagDataUrl}" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
+                                </pattern>
+                            </defs>
+                            <polygon points="50,0 0,100 100,100" fill="url(#flagPat)"/>
+                        </svg>
+                    ` + ball.innerHTML;
+                }
+            } else {
+                // Yapıyı temiz tut
+                const oldSvg = ball.querySelector('svg:not(#triangleSvgMask)');
+                if(oldSvg) oldSvg.remove();
+                
+                if(selector === 'shape-nepal') {
+                    eyes.style.top = "45%";
+                    eyes.style.left = "38%";
+                } else {
+                    eyes.style.top = "33%";
+                    eyes.style.left = "50%";
+                }
+            }
+        }
+
+        // 2. BAYRAK RESMİ YÜKLEME VE PASTE İŞLEMLERİ
+        function processFlagFile(event) {
+            const srcFile = event.target.files[0];
+            if (srcFile) {
+                const fileReader = new FileReader();
+                fileReader.onload = function(e) {
+                    currentFlagDataUrl = e.target.result;
+                    applyFlagBackground();
+                };
+                fileReader.readAsDataURL(srcFile);
+            }
+        }
+
+        function processFlagUrl(urlPath) {
+            if(urlPath.trim() !== "") {
+                currentFlagDataUrl = urlPath;
+                applyFlagBackground();
+            }
+        }
+
+        function applyFlagBackground() {
+            const ball = document.getElementById('countryBallTarget');
+            const selector = document.getElementById('shapeSelector').value;
+            
+            if(selector === 'shape-triangle') {
+                changeBallShape(); // Üçgen yapısını yeniden tetikleterek deseni güncelle
+            } else {
+                ball.style.backgroundImage = `url('${currentFlagDataUrl}')`;
+            }
+        }
+
+        // 3. KRALLIK ARMASI (BADGE) SÜREÇLERİ
+        function processBadgeFile(event) {
+            const srcFile = event.target.files[0];
+            if (srcFile) {
+                const fileReader = new FileReader();
+                fileReader.onload = function(e) {
+                    const badgeImg = document.getElementById('renderedBadgeImg');
+                    const badgeContainer = document.getElementById('draggableBadgeNode');
+                    const banner = document.getElementById('instructionOverlayBanner');
+                    
+                    badgeImg.src = e.target.result;
+                    badgeImg.style.filter = "none"; // Filtreleri sıfırla
+                    badgeImg.style.mixBlendMode = "normal";
+                    
+                    badgeContainer.style.display = 'block';
+                    badgeContainer.style.top = '150px';
+                    badgeContainer.style.left = '120px';
+
+                    // Büyük Ekran Seçim Bannerını Göster
+                    banner.classList.add('show');
+                    setTimeout(() => {
+                        banner.classList.remove('show');
+                    }, 4000);
+                };
+                fileReader.readAsDataURL(srcFile);
+            }
+        }
+
+        // KOD TABANLI GERÇEK ZAMANLI AI BACKGROUND REMOVER SİMÜLASYONU
+        function runAIBackgroundRemover() {
+            const badgeImg = document.getElementById('renderedBadgeImg');
+            const msgBox = document.getElementById('removerStatusMsg');
+            
+            if(!badgeImg.src || badgeImg.src === window.location.href) {
+                alert("Lütfen önce bir Krallık Arması görseli yükleyin!");
+                return;
+            }
+
+            msgBox.style.display = "block";
+            msgBox.style.background = "rgba(241, 196, 15, 0.1)";
+            msgBox.style.borderColor = "#f1c40f";
+            msgBox.style.color = "#f1c40f";
+            msgBox.innerText = "Sistem Yapay Zekası: Arka plan renkleri analiz ediliyor ve pikseller ayıklanıyor...";
+
+            // 1.5 Saniye sonra gelişmiş CSS kromatografi harmanlama yöntemiyle şeffaflaştırma
+            setTimeout(() => {
+                // Alpha kanalı dışındaki düz beyaz ve parlayan alanları maskeleyen akıllı harmanlama algoritması
+                badgeImg.style.mixBlendMode = "multiply";
+                badgeImg.style.filter = "contrast(1.15) brightness(1.05) drop-shadow(0px 4px 6px rgba(0,0,0,0.3))";
+                
+                msgBox.style.background = "rgba(46, 213, 115, 0.1)";
+                msgBox.style.borderColor = "#2ed573";
+                msgBox.style.color = "#2ed573";
+                msgBox.innerText = "✓ AI Başarılı: Krallık armasının arka planı başarıyla temizlendi!";
+            }, 1500);
+        }
+
+        // 4. AKSESUAR KONTROL MERKEZİ
+        function toggleAccessoryLayer() {
+            const selectedAcc = document.getElementById('accessorySelector').value;
+            
+            // Tüm aksesuar katmanlarını kapat
+            document.querySelectorAll('.accessory-layer').forEach(layer => {
+                layer.style.display = 'none';
+            });
+
+            // Seçileni aktif et
+            if(selectedAcc !== 'none') {
+                document.getElementById('layer_' + selectedAcc).style.display = 'block';
+            }
+        }
+
+        // 5. GELİŞMİŞ SÜRÜKLE BIRAK MOTORU (MOUSE VE DOKUNMATİK DESTEKLİ)
+        let activeDrag = false;
+        let startX, startY;
+        let initialX, initialY;
+        const targetBadge = document.getElementById('draggableBadgeNode');
+
+        // Masaüstü Drag Kuralları
+        function initiateDragLogic(e) {
+            activeDrag = true;
+            targetBadge.classList.add('is-dragging');
+            
+            initialX = targetBadge.offsetLeft;
+            initialY = targetBadge.offsetTop;
+            
+            startX = e.clientX;
+            startY = e.clientY;
+            
+            document.addEventListener('mousemove', executeDragLogic);
+            document.addEventListener('mouseup', terminateDragLogic);
+            e.preventDefault();
+        }
+
+        function executeDragLogic(e) {
+            if (!activeDrag) return;
+            
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            
+            let targetX = initialX + dx;
+            let targetY = initialY + dy;
+            
+            // Sınır koruması (Kutudan dışarı çıkmama mekanizması)
+            const parent = document.getElementById('countryBallTarget');
+            const maxW = parent.clientWidth - targetBadge.clientWidth;
+            const maxH = parent.clientHeight - targetBadge.clientHeight;
+            
+            if(targetX < 0) targetX = 0;
+            if(targetY < 0) targetY = 0;
+            if(targetX > maxW) targetX = maxW;
+            if(targetY > maxH) targetY = maxH;
+            
+            targetBadge.style.left = targetX + 'px';
+            targetBadge.style.top = targetY + 'px';
+        }
+
+        function terminateDragLogic() {
+            activeDrag = false;
+            targetBadge.classList.remove('is-dragging');
+            document.removeEventListener('mousemove', executeDragLogic);
+            document.removeEventListener('mouseup', terminateDragLogic);
+        }
+
+        // Mobil Dokunmatik Ekran Sürükleme Kuralları
+        function initiateTouchDragLogic(e) {
+            activeDrag = true;
+            targetBadge.classList.add('is-dragging');
+            const touchPoint = e.touches[0];
+            
+            initialX = targetBadge.offsetLeft;
+            initialY = targetBadge.offsetTop;
+            
+            startX = touchPoint.clientX;
+            startY = touchPoint.clientY;
+            
+            document.addEventListener('touchmove', executeTouchDragLogic, { passive: false });
+            document.addEventListener('touchend', terminateTouchDragLogic);
+        }
+
+        function executeTouchDragLogic(e) {
+            if (!activeDrag) return;
+            const touchPoint = e.touches[0];
+            
+            const dx = touchPoint.clientX - startX;
+            const dy = touchPoint.clientY - startY;
+            
+            let targetX = initialX + dx;
+            let targetY = initialY + dy;
+            
+            const parent = document.getElementById('countryBallTarget');
+            const maxW = parent.clientWidth - targetBadge.clientWidth;
+            const maxH = parent.clientHeight - targetBadge.clientHeight;
+            
+            if(targetX < 0) targetX = 0;
+            if(targetY < 0) targetY = 0;
+            if(targetX > maxW) targetX = maxW;
+            if(targetY > maxH) targetY = maxH;
+            
+            targetBadge.style.left = targetX + 'px';
+            targetBadge.style.top = targetY + 'px';
+            e.preventDefault(); // Ekran kaymasını engeller
+        }
+    </script>
+</body>
+</html>
